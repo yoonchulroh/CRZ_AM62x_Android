@@ -31,6 +31,8 @@ BROKER_INI = f"{BOARD_TMP}/crz-broker.ini"
 BOOT0_SIZE = 4 * 1024 * 1024
 ANDROID_PROMPT = re.compile(r"[\w.-]+:/\S* [$#] $")
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")  # the Android console colours some output
+# A kernel message that the console printed into the middle of a shell output line.
+KERNEL_NOISE = re.compile(r"\[\s*\d+\.\d+\](?:\[\s*[TC]\d+\])?.*$")
 SIMULATION_TAIL = "[mqtt]|simulation_publish = 1|"
 # Appends simulation_publish to the app's config, as send_broker.py of the MQTT package does.
 SIMULATION_EDIT = (
@@ -49,6 +51,10 @@ CONSOLE = None
 
 class BoardError(Exception):
     pass
+
+
+class BoardTimeout(BoardError):
+    """The board did not answer in time; the UART itself is still there."""
 
 
 def paint(code, text):
@@ -127,6 +133,7 @@ class Console:
         self.cursor = 0
         self.partial = ""
         self.last_rx = time.monotonic()
+        self.boots = 0  # "U-Boot SPL" lines seen: the board has (re)started
 
     def tail(self):
         """The unfinished last line as the terminal would show it."""
@@ -157,7 +164,10 @@ class Console:
         pieces = (self.partial + text).split("\n")
         self.partial = pieces.pop()
         for line in pieces:
-            self.lines.append(ANSI.sub("", line).rstrip("\r").rsplit("\r", 1)[-1])
+            line = ANSI.sub("", line).rstrip("\r").rsplit("\r", 1)[-1]
+            if "U-Boot SPL" in line:
+                self.boots += 1
+            self.lines.append(line)
 
     def drain(self, seconds):
         deadline = time.monotonic() + seconds
@@ -208,7 +218,7 @@ class Console:
                     return match
             now = time.monotonic()
             if now > deadline:
-                raise BoardError(f"보드의 응답을 기다리다 시간이 초과되었습니다. 실행한 명령: {what}")
+                raise BoardTimeout(f"보드의 응답을 기다리다 시간이 초과되었습니다. 실행한 명령: {what}")
             if stall and now - self.last_rx > stall:
                 raise BoardError(f"보드의 UART 출력이 {stall // 60}분 동안 없습니다. 실행한 명령: {what}")
             self.pump(min(1.0, deadline - now))
@@ -286,7 +296,8 @@ class Android:
         tag = "CRZM_" + uuid.uuid4().hex[:8]
         first = self.con.mark()
         self.con.send_line(f'{command}; echo {tag}""=$?')
-        match = self.con.wait_line(rf"^{tag}=(\d+)$", timeout, command)
+        # Not anchored: during boot a kernel message can share the marker's line.
+        match = self.con.wait_line(rf"{tag}=(\d+)", timeout, command)
         output = "\n".join(line for line in self.con.lines[first:self.con.cursor - 1] if tag not in line)
         self.con.wait_tail(android_prompt, 5)
         ok = match.group(1) == "0"
@@ -298,9 +309,9 @@ class Android:
         tag = "CRZV_" + uuid.uuid4().hex[:8]
         self.con.mark()
         self.con.send_line(f'echo "{tag}""=$({expression})"')
-        match = self.con.wait_line(rf"^{tag}=(.*)$", timeout, expression)
+        match = self.con.wait_line(rf"{tag}=(.*)$", timeout, expression)
         self.con.wait_tail(android_prompt, 5)
-        return match.group(1).strip()
+        return KERNEL_NOISE.sub("", match.group(1)).strip()
 
 
 def sha256_file(path):
@@ -642,6 +653,28 @@ def broker_listening(android):
     return android.get("su 0 ss -ltn </dev/null 2>/dev/null | grep -c ':1883 '") not in ("", "0")
 
 
+def while_booting(con, call, limit=900):
+    """Run call() on an Android that may still be booting.
+
+    During the first boot the console is flooded with kernel messages and the board may
+    restart once, so a command can go unanswered: send it again, and wait out a restart."""
+    start = time.monotonic()
+    while True:
+        boots, since = con.boots, len(con.lines)
+        try:
+            return call()
+        except BoardTimeout:
+            if time.monotonic() - start > limit:
+                raise
+        if con.boots != boots:
+            out.warn("보드가 다시 시작했습니다. Android 부팅을 기다립니다.")
+            wait_for_android(con, min(since, len(con.lines)), ())
+        else:
+            out.status(f"Android가 아직 부팅 중입니다. 다시 시도합니다 ({int(time.monotonic() - start)}초)")
+            con.send_line("")
+            con.wait_tail(android_prompt, 10)
+
+
 def connect_android(args, name, power_on_steps):
     """Open the UART and return a shell on Android once it has finished booting."""
     con = open_console(args, name)
@@ -654,10 +687,11 @@ def connect_android(args, name, power_on_steps):
     else:
         wait_for_android(con, since, power_on_steps)
         out.say("Android 셸에 연결했습니다.")
-    android.run("su 0 dmesg -n 1", check=False)  # keep kernel messages off the console
+    # Keep kernel messages off the console.
+    while_booting(con, lambda: android.run("su 0 dmesg -n 1", timeout=20, check=False))
 
     start = time.monotonic()
-    while android.get("getprop sys.boot_completed") != "1":
+    while while_booting(con, lambda: android.get("getprop sys.boot_completed", timeout=20)) != "1":
         if time.monotonic() - start > 900:
             raise BoardError("15분이 지나도 부팅이 끝나지 않았습니다(sys.boot_completed). UART 로그를 보관해 주세요.")
         out.status(f"Android 부팅이 끝나기를 기다리고 있습니다 ({int(time.monotonic() - start)}초)")

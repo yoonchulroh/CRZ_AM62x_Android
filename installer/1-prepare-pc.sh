@@ -44,16 +44,36 @@ say "[3/6] 설치 키트 파일을 확인합니다."
 (cd "$CRZ_KIT" && sha256sum -c --quiet SHA256SUMS) ||
     die "설치 키트 파일이 손상되었습니다. 키트 ZIP을 다시 내려받아 압축을 풀어 주세요."
 
-say "[4/6] TI 배포본을 내려받아 CRZ 패치를 적용합니다. 몇 분 걸립니다."
-if [[ -d $CRZ ]]; then
-    say "이전에 만든 결과를 그대로 사용합니다. ($CRZ)"
-else
-    if [[ ! -f $TI_EMMC ]]; then
-        mkdir -p -- "$(dirname -- "$TI_EMMC")"
-        wget -c -O "$TI_EMMC.part" "$TI_URL" || die "TI 배포본을 내려받지 못했습니다. 인터넷 연결을 확인한 뒤 다시 실행해 주세요. 받던 파일은 이어서 받습니다."
-        mv -- "$TI_EMMC.part" "$TI_EMMC"
+MARK=$CRZ/.crz-kit-images
+if [[ -d $CRZ_KIT/images ]]; then
+    # A kit made by build.sh from source carries its images; no TI download is needed.
+    say "[4/6] 키트에 들어 있는 소스 빌드 이미지를 준비합니다."
+    want=$(cd "$CRZ_KIT" && grep '  images/' SHA256SUMS | sha256sum | cut -d' ' -f1)
+    if [[ -f $MARK && $(cat "$MARK") == "$want" ]]; then
+        say "이전에 준비한 결과를 그대로 사용합니다. ($CRZ)"
+    else
+        # Results of an earlier step 1 from another kit would not match these images.
+        rm -rf -- "$CRZ" "$CRZ.part" "$CRZ_DATA"
+        cp -a -- "$CRZ_KIT/images" "$CRZ.part"
+        echo "$want" > "$CRZ.part/.crz-kit-images"
+        mv -- "$CRZ.part" "$CRZ"
     fi
-    bash "$CRZ_KIT/source-porting/prepare-crz-sdk.sh" "$TI_EMMC" "$CRZ" | sed '/매뉴얼/d'
+else
+    say "[4/6] TI 배포본을 내려받아 CRZ 패치를 적용합니다. 몇 분 걸립니다."
+    if [[ -f $MARK ]]; then
+        # Made from a source-built kit: rebuild from TI's release for this kit.
+        rm -rf -- "$CRZ" "$CRZ_DATA"
+    fi
+    if [[ -d $CRZ ]]; then
+        say "이전에 만든 결과를 그대로 사용합니다. ($CRZ)"
+    else
+        if [[ ! -f $TI_EMMC ]]; then
+            mkdir -p -- "$(dirname -- "$TI_EMMC")"
+            wget -c -O "$TI_EMMC.part" "$TI_URL" || die "TI 배포본을 내려받지 못했습니다. 인터넷 연결을 확인한 뒤 다시 실행해 주세요. 받던 파일은 이어서 받습니다."
+            mv -- "$TI_EMMC.part" "$TI_EMMC"
+        fi
+        bash "$CRZ_KIT/source-porting/prepare-crz-sdk.sh" "$TI_EMMC" "$CRZ" | sed '/매뉴얼/d'
+    fi
 fi
 
 say "[5/6] SD에 쓸 Android 설치 데이터를 만듭니다."

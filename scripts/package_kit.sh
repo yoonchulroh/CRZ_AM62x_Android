@@ -2,7 +2,19 @@
 # Build packages/CRZ-AM625-Android16-install-kit.zip.
 # Porting files come from the v4 kit ZIP, the MQTT broker from the MQTT ZIP,
 # and the install scripts and guide from installer/ and docs/install-guide.md.
+# With --images DIR --output DIR (used by build.sh) it instead writes an unzipped kit
+# that also carries DIR as images/, so step 1 uses those images instead of TI's download.
 set -euo pipefail
+
+images= output=
+while (( $# )); do
+    case $1 in
+        --images) images=$(realpath -e -- "$2"); shift 2 ;;
+        --output) output=$(realpath -m -- "$2"); shift 2 ;;
+        *) echo "usage: $0 [--images DIR --output DIR]" >&2; exit 2 ;;
+    esac
+done
+[[ -n $images && -n $output || -z $images && -z $output ]] || { echo "--images and --output go together" >&2; exit 2; }
 
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 packages=$root/packages
@@ -24,6 +36,12 @@ unzip -q "$packages/$mqtt_zip" -d "$work/mqtt"
 
 base=$work/base/$base_dir
 kit=$work/out/$name
+if [[ -n $output ]]; then
+    # Build next to the output so the images can be hard links instead of 2 GB copies.
+    mkdir -p -- "$(dirname -- "$output")"
+    kit=$output.tmp
+    rm -rf -- "$kit"
+fi
 mkdir -p "$kit/tools" "$kit/app/mqtt"
 cp -a "$base/source-porting" "$base/app" "$base/verification" "$kit/"
 cp -a "$base/tools/build_crz_super.py" "$base/tools/prepare-sd-emmc.py" "$kit/tools/"
@@ -31,8 +49,18 @@ cp -a "$root/installer/"{1-prepare-pc.sh,2-make-sd.sh,3-install-emmc.sh,4-setup-
 cp -a "$root/installer/tools/"{crz-env.sh,crz_board.py} "$kit/tools/"
 cp -a "$root/docs/install-guide.md" "$kit/"
 cp -a "$work/mqtt/CRZ-AM625-MQTT/"{aer-broker,broker.ini} "$kit/app/mqtt/"
+if [[ -n $images ]]; then
+    cp -al -- "$images" "$kit/images" 2>/dev/null || cp -a -- "$images" "$kit/images"
+fi
 (cd "$kit" && find . -type f ! -name SHA256SUMS -printf '%P\n' | LC_ALL=C sort |
     xargs -d '\n' sha256sum > SHA256SUMS)
+
+if [[ -n $output ]]; then
+    rm -rf -- "$output"
+    mv -- "$kit" "$output"
+    echo "$output"
+    exit 0
+fi
 
 # Deterministic ZIP: sorted entries, fixed timestamps, 0755 for executables and 0644 otherwise.
 python3 - "$work/out" "$packages/$out_zip.tmp" <<'PY'

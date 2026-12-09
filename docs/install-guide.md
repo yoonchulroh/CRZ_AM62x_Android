@@ -2,7 +2,7 @@
 
 CRZ AM62x 보드의 eMMC에 Android 16을 설치하는 방법입니다.
 
-## 0. 준비물
+## 준비물
 
 설치에는 다음이 필요합니다.
 
@@ -26,9 +26,15 @@ SW1은 부팅 장치를 고르는 스위치입니다. 반드시 보드 전원을
 | microSD (설치할 때) | ON–ON–ON–OFF |
 | eMMC (설치 후) | OFF–ON–ON–OFF |
 
+## 0. 설치 키트 받기
+
+`packages` 폴더의 [설치 키트 ZIP](../packages/CRZ-AM625-Android16-install-kit.zip)을 내려받아 압축을 푸세요. `CRZ-AM625-Android16-install-kit` 폴더가 생깁니다.
+
+[빌드 안내서](build-guide.md)에 따라 소스에서 직접 만든 설치 키트를 쓴다면 이 단계는 건너뛰세요.
+
 ## 1. PC 준비
 
-`packages` 폴더의 [설치 키트 ZIP](../packages/CRZ-AM625-Android16-install-kit.zip)을 내려받아 압축을 푸세요. 압축을 풀면 생기는 `CRZ-AM625-Android16-install-kit` 폴더에서 터미널을 열고 아래 스크립트를 실행하세요. 이후의 스크립트도 모두 이 폴더에서 실행합니다.
+`CRZ-AM625-Android16-install-kit` 폴더에서 터미널을 열고 아래 스크립트를 실행하세요. 이후의 스크립트도 모두 이 폴더에서 실행합니다.
 
 ```sh
 ./1-prepare-pc.sh
@@ -37,7 +43,7 @@ SW1은 부팅 장치를 고르는 스위치입니다. 반드시 보드 전원을
 위 스크립트는 다음 작업을 수행합니다. 처음 실행할 때 `sudo` 비밀번호만 입력하면 됩니다.
 
 - 필요한 Ubuntu 패키지를 설치하고, UART를 쓸 수 있도록 사용자를 `dialout` 그룹에 추가합니다.
-- TI Android SDK 11.00.01 eMMC 배포본(약 816 MB)을 내려받아 CRZ 패치를 적용합니다.
+- TI Android SDK 11.00.01 eMMC 배포본(약 816 MB)을 내려받아 CRZ 패치를 적용합니다. 소스에서 만든 설치 키트는 키트에 든 이미지를 쓰므로 내려받지 않습니다.
 - SD에 쓸 Android 설치 데이터를 만듭니다.
 - YAMNet 모델을 내려받습니다.
 

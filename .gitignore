@@ -4,7 +4,6 @@ __pycache__/
 /.repo/
 /work/
 /out/
-/sdk/
 /images/
 # Review snapshots are opt-in. New files require a publication decision.
 /original_files/**
@@ -84,3 +83,6 @@ __pycache__/
 *.pfx
 .env
 .env.*
+__pycache__/
+# AOSP public AVB test key (the key TI signs its stock vbmeta with).
+!/sdk/tools/avb/testkey_rsa4096.pem

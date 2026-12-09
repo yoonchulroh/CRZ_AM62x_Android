@@ -1,0 +1,6 @@
+diff --git a/etc/vintf/manifest/crz-audio-stub.xml b/etc/vintf/manifest/crz-audio-stub.xml
+new file mode 100644
+--- /dev/null
++++ b/etc/vintf/manifest/crz-audio-stub.xml
+@@ -0,0 +1,1 @@
++<manifest version="1.0" type="device"><hal format="aidl"><name>android.hardware.audio.core</name><version>2</version><fqname>IModule/stub</fqname></hal></manifest>

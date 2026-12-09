@@ -1,0 +1,258 @@
+diff --git a/arch/arm64/boot/dts/ti/Makefile b/arch/arm64/boot/dts/ti/Makefile
+--- a/arch/arm64/boot/dts/ti/Makefile
++++ b/arch/arm64/boot/dts/ti/Makefile
+@@ -14,6 +14,7 @@
+ dtb-$(CONFIG_ARCH_K3) += k3-am625-beagleplay-csi2-tevi-ov5640.dtbo
+ dtb-$(CONFIG_ARCH_K3) += k3-am625-beagleplay-lincolntech-lcd185-panel.dtbo
+ dtb-$(CONFIG_ARCH_K3) += k3-am625-phyboard-lyra-rdk.dtb
++dtb-$(CONFIG_ARCH_K3) += k3-am625-crz.dtb
+ dtb-$(CONFIG_ARCH_K3) += k3-am625-sk.dtb
+ dtb-$(CONFIG_ARCH_K3) += k3-am625-sk-lincolntech-lcd185-panel.dtbo
+ dtb-$(CONFIG_ARCH_K3) += k3-am625-sk-microtips-mf101hie-panel.dtbo
+@@ -525,6 +526,7 @@
+ DTC_FLAGS_k3-am625-beagleplay += -@
+ DTC_FLAGS_k3-am625-phyboard-lyra-rdk += -@
+ DTC_FLAGS_k3-am62a7-phyboard-lyra-rdk += -@
++DTC_FLAGS_k3-am625-crz += -@
+ DTC_FLAGS_k3-am625-sk += -@
+ DTC_FLAGS_k3-am62l3-evm += -@
+ DTC_FLAGS_k3-am6254xxl-sk += -@
+diff --git a/arch/arm64/boot/dts/ti/k3-am625-crz.dts b/arch/arm64/boot/dts/ti/k3-am625-crz.dts
+new file mode 100644
+--- /dev/null
++++ b/arch/arm64/boot/dts/ti/k3-am625-crz.dts
+@@ -0,0 +1,225 @@
++// SPDX-License-Identifier: GPL-2.0-only OR MIT
++/*
++ * CRZ AM625 board.
++ *
++ * The board is derived from the TI AM625 SK, so this file starts from
++ * k3-am625-sk.dts and changes only what differs on the CRZ board:
++ * 1 GiB of RAM, a BSD101WX1-300 RGB LCD with PWM backlight, an FT5x06 touch
++ * controller, a WM8960 codec on McASP0 and the MMC tuning.
++ */
++
++#include "k3-am625-sk.dts"
++
++/ {
++	compatible = "crz,am625", "ti,am625";
++	model = "CRZ AM625 Board";
++
++	memory@80000000 {
++		/* 1 GiB RAM */
++		reg = <0x00000000 0x80000000 0x00000000 0x40000000>;
++	};
++
++	/* The LCD enable also powers the touch controller, so it stays on. */
++	crz_lcd_supply: regulator-crz-lcd {
++		compatible = "regulator-fixed";
++		regulator-name = "crz-lcd-enable";
++		pinctrl-names = "default";
++		pinctrl-0 = <&crz_lcd_enable_pins>;
++		gpio = <&main_gpio0 36 GPIO_ACTIVE_HIGH>;
++		enable-active-high;
++		regulator-boot-on;
++		regulator-always-on;
++		startup-delay-us = <300000>;
++	};
++
++	crz_lcd_bl: backlight-crz {
++		compatible = "pwm-backlight";
++		pwms = <&epwm0 0 50000 0>;
++		brightness-levels = <0 32 64 96 128 160 192 224 255>;
++		num-interpolated-steps = <32>;
++		default-brightness-level = <256>;
++	};
++
++	/* Timings and RGB888 bus format come from the panel-simple driver. */
++	display-crz {
++		compatible = "bestar,bsd101wx1-300";
++		backlight = <&crz_lcd_bl>;
++		power-supply = <&crz_lcd_supply>;
++
++		port {
++			crz_lcd_in: endpoint {
++				remote-endpoint = <&dpi1_out>;
++			};
++		};
++	};
++};
++
++&main_pmx0 {
++	crz_lcd_pwm_pins: crz-lcd-pwm-pins {
++		pinctrl-single,pins = <
++			AM62X_IOPAD(0x01ac, PIN_OUTPUT, 6) /* (E19) MCASP0_AFSR.EHRPWM0_A */
++		>;
++	};
++
++	crz_lcd_enable_pins: crz-lcd-enable-pins {
++		pinctrl-single,pins = <
++			AM62X_IOPAD(0x0094, PIN_OUTPUT, 7) /* (N20) GPMC0_BE1n.GPIO0_36 */
++		>;
++	};
++
++	crz_touch_pins: crz-touch-pins {
++		pinctrl-single,pins = <
++			AM62X_IOPAD(0x00a4, PIN_INPUT_PULLUP, 7) /* (M22) GPMC0_DIR.GPIO0_40 */
++			AM62X_IOPAD(0x007c, PIN_OUTPUT, 7) /* (P25) GPMC0_CLK.GPIO0_31 */
++		>;
++	};
++
++	crz_mcasp0_pins: crz-mcasp0-pins {
++		pinctrl-single,pins = <
++			AM62X_IOPAD(0x01a0, PIN_OUTPUT, 2) /* (E18) MCASP0_AXR0, mode 2 */
++			AM62X_IOPAD(0x01a4, PIN_INPUT, 0) /* (B20) MCASP0_ACLKX */
++			AM62X_IOPAD(0x01a8, PIN_INPUT, 0) /* (D20) MCASP0_AFSX */
++			AM62X_IOPAD(0x019c, PIN_OUTPUT, 0) /* (B18) MCASP0_AXR1 */
++			AM62X_IOPAD(0x0198, PIN_INPUT, 0) /* (A19) MCASP0_AXR2 */
++		>;
++	};
++};
++
++&epwm0 {
++	pinctrl-names = "default";
++	pinctrl-0 = <&crz_lcd_pwm_pins>;
++	status = "okay";
++};
++
++/* GPIO0_31 is the touch reset on this board; the SD card uses a fixed 3.3 V. */
++&vdd_sd_dv {
++	status = "disabled";
++};
++
++&sii9022 {
++	status = "disabled";
++};
++
++&tlv320aic3106 {
++	status = "disabled";
++};
++
++&dpi1_out {
++	remote-endpoint = <&crz_lcd_in>;
++};
++
++&dss {
++	pixel-format = "RGB24";
++};
++
++&main_i2c1 {
++	/* Without an IRQ the edt-ft5x06 driver polls every 17 ms. */
++	touchscreen@38 {
++		compatible = "edt,edt-ft5306", "edt,edt-ft5x06";
++		reg = <0x38>;
++		vcc-supply = <&crz_lcd_supply>;
++		pinctrl-names = "default";
++		pinctrl-0 = <&crz_touch_pins>;
++		reset-gpios = <&main_gpio0 31 GPIO_ACTIVE_LOW>;
++		touchscreen-size-x = <1280>;
++		touchscreen-size-y = <800>;
++	};
++};
++
++&main_i2c2 {
++	clock-frequency = <100000>;
++
++	crz_wm8960: audio-codec@1a {
++		compatible = "wlf,wm8960";
++		reg = <0x1a>;
++		#sound-dai-cells = <0>;
++		wlf,shared-lrclk;
++		status = "okay";
++	};
++};
++
++/* 24 MHz audio reference clock for the codec. */
++&audio_refclk0 {
++	assigned-clock-parents = <&k3_clks 157 7>;
++	assigned-clock-rates = <24000000>;
++};
++
++&mcasp0 {
++	status = "okay";
++	#sound-dai-cells = <0>;
++	pinctrl-names = "default";
++	pinctrl-0 = <&crz_mcasp0_pins>;
++	op-mode = <0>; /* MCASP_IIS_MODE */
++	tdm-slots = <2>;
++	/* 0: inactive, 1: TX (AXR1), 2: RX (AXR2) */
++	serial-dir = <
++		0 1 2 0
++		0 0 0 0
++		0 0 0 0
++		0 0 0 0
++	>;
++	tx-num-evt = <32>;
++	rx-num-evt = <32>;
++};
++
++&codec_audio {
++	simple-audio-card,name = "CRZ-WM8960";
++	simple-audio-card,widgets =
++		"Headphone",	"Headphone Jack",
++		"Speaker",	"Ext Spk",
++		"Microphone",	"Microphone Jack";
++	simple-audio-card,routing =
++		"Headphone Jack",	"HP_L",
++		"Headphone Jack",	"HP_R",
++		"Ext Spk",		"SPK_LP",
++		"Ext Spk",		"SPK_LN",
++		"Ext Spk",		"SPK_RP",
++		"Ext Spk",		"SPK_RN",
++		"LINPUT1",		"MICB";
++	simple-audio-card,format = "i2s";
++	/delete-property/ simple-audio-card,bitclock-master;
++	/delete-property/ simple-audio-card,frame-master;
++	/delete-property/ simple-audio-card,bitclock-inversion;
++
++	simple-audio-card,cpu {
++		sound-dai = <&mcasp0>;
++		system-clock-frequency = <24000000>;
++	};
++};
++
++&sound_master {
++	sound-dai = <&crz_wm8960>;
++	system-clock-frequency = <24000000>;
++	/delete-property/ clocks;
++};
++
++/* eMMC */
++&sdhci0 {
++	mmc-ddr-1_8v;
++	ti,driver-strength-ohm = <50>;
++	ti,otap-del-sel-ddr52 = <5>;
++	ti,otap-del-sel-hs200 = <5>;
++};
++
++/* SD card: fixed 3.3 V supply and legacy-mode tap delays */
++&sdhci1 {
++	/delete-property/ vmmc-supply;
++	/delete-property/ vqmmc-supply;
++	no-1-8-v;
++	ti,driver-strength-ohm = <50>;
++	ti,otap-del-sel-legacy = <8>;
++	ti,itap-del-sel-legacy = <10>;
++	ti,itap-del-sel-sd-hs = <1>;
++};
++
++&cpsw3g_phy0 {
++	/delete-property/ ti,rx-internal-delay;
++	/delete-property/ ti,fifo-depth;
++	/delete-property/ ti,min-output-impedance;
++};
++
++&cpsw3g_phy1 {
++	/delete-property/ ti,rx-internal-delay;
++	/delete-property/ ti,fifo-depth;
++	/delete-property/ ti,min-output-impedance;
++};
+diff --git a/arch/arm64/configs/crz-am625-modules.config b/arch/arm64/configs/crz-am625-modules.config
+new file mode 100644
+--- /dev/null
++++ b/arch/arm64/configs/crz-am625-modules.config
+@@ -0,0 +1,4 @@
++# CRZ modules, merged into TI's GKI .config (sdk/ti-kernel/kernel_aarch64_dot_config).
++# Only new =m options are allowed here: the kernel image itself stays TI stock.
++CONFIG_DRM_PANEL_SIMPLE=m
++CONFIG_BACKLIGHT_PWM=m
