@@ -11,26 +11,37 @@ Android 시스템, 커널 이미지와 TI 펌웨어(TF-A, OP-TEE, DM, TIFS)는 T
 | vendor_boot (DTB, kernel command line, ramdisk module) | 작업폴더 `android/vendor_boot/` |
 | vendor (설정 파일, SELinux policy 컴파일), vbmeta, super | 작업폴더 `android/vendor/` |
 
+Ubuntu 22.04 host PC가 필요합니다. 디스크 여유 공간은 15 GB 이상 필요합니다.
+
+이 저장소를 내려받고, 저장소 폴더로 이동하세요. 이후의 `./setup.sh`와 `./build.sh`는 이 폴더에서 실행합니다.
+
+```bash
+git clone https://github.com/yoonchulroh/CRZ_AM62x_Android.git 
+cd CRZ_AM62x_Android
+```
+
 ## 0. 폴더 정하기
 
 내려받은 파일을 둘 폴더와 작업 폴더를 정합니다.
 새 터미널을 열면 다시 실행하세요.
 
 ```bash
-export CRZ_DOWNLOADS=[~/Downloads]     # 1단계에서 받은 파일을 두는 폴더
-export CRZ_SRC=[working-directory]     # 소스와 빌드 결과를 두는 작업 폴더
+export CRZ_DOWNLOADS=~/Downloads     # 1단계에서 받은 파일을 두는 폴더
+export CRZ_SRC=~/working-directory   # 소스와 빌드 결과를 두는 작업 폴더
 ```
+
+작업 폴더는 이 저장소 디렉터리의 바깥에 위치해야 하고, 이름에 공백을 가지지 않아야 합니다.
 
 ## 1. 파일 내려받기
 
 아래 4개 파일을 `$CRZ_DOWNLOADS` 폴더에 다운로드 받습니다.
 
-| 파일 | 링크 |
-|---|---|
-| `AM62x_userdebug_11.00.01_emmc.tgz` | [TI](https://dr-download.ti.com/software-development/software-development-kit-sdk/MD-8cVNlmT7Aa/11.00.01/AM62x_userdebug_11.00.01_emmc.tgz) |
-| `AM62x_11.00.01_Uboot_ef2eb76b65.tgz` | [TI](https://dr-download.ti.com/software-development/software-development-kit-sdk/MD-8cVNlmT7Aa/11.00.01/AM62x_11.00.01_Uboot_ef2eb76b65.tgz) |
-| `AM62x_11.00.01_Kernel_e9a61e5d36.tgz` | [TI](https://dr-download.ti.com/software-development/software-development-kit-sdk/MD-8cVNlmT7Aa/11.00.01/AM62x_11.00.01_Kernel_e9a61e5d36.tgz) |
-| `clang-r536225.tar.gz` | [Android Clang r536225](https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/77c95e8253c2c82ffd4fee92c0ad9f5ac1e8ca04/clang-r536225.tar.gz) |
+| 파일 | 크기 | 링크 |
+|---|---|---|
+| `AM62x_userdebug_11.00.01_emmc.tgz` | 약 816 MB | [TI](https://dr-download.ti.com/software-development/software-development-kit-sdk/MD-8cVNlmT7Aa/11.00.01/AM62x_userdebug_11.00.01_emmc.tgz) |
+| `AM62x_11.00.01_Uboot_ef2eb76b65.tgz` | 약 41 MB | [TI](https://dr-download.ti.com/software-development/software-development-kit-sdk/MD-8cVNlmT7Aa/11.00.01/AM62x_11.00.01_Uboot_ef2eb76b65.tgz) |
+| `AM62x_11.00.01_Kernel_e9a61e5d36.tgz` | 약 239 MB | [TI](https://dr-download.ti.com/software-development/software-development-kit-sdk/MD-8cVNlmT7Aa/11.00.01/AM62x_11.00.01_Kernel_e9a61e5d36.tgz) |
+| `clang-r536225.tar.gz` | 약 1.1 GB | [Android Clang r536225](https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/77c95e8253c2c82ffd4fee92c0ad9f5ac1e8ca04/clang-r536225.tar.gz) |
 
 TI 파일 3개는 [TI 웹사이트](https://www.ti.com/tool/download/PROCESSOR-SDK-ANDROID-AM62X/11.00.01)에서도 받을 수 있습니다.
 

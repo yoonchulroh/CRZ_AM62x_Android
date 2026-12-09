@@ -1,6 +1,6 @@
-# CRZ AM625 Android 16
+# CRZ AM62x Android 16
 
-TI Processor SDK Android **11.00.01**을 CRZ AM62x 보드에서 쓸 수 있게 고친 저장소입니다.
+TI Processor SDK Android **11.00.01**을 CRZ AM62x 보드에서 쓸 수 있게 포팅하였습니다.
 
 - **[설치 안내서](docs/install-guide.md)**: 설치 키트로 보드의 eMMC에 Android를 설치합니다.
 - **[빌드 안내서](docs/build-guide.md)**: TI 원본 SDK에 CRZ 패치를 적용해 설치 키트를 직접 만듭니다.
