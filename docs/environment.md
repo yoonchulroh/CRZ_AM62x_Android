@@ -13,7 +13,7 @@
 
 ## 스크립트 의존성
 
-패치 확인과 Android 이미지 재생성에 필요한 Ubuntu 패키지 및 고정 도구는 저장소 루트의 `./setup.sh`가 준비합니다. FEC 도구는 Ubuntu의 libfec로 빌드하며 AOSP avbtool이 사용하는 raw 이미지 인코딩만 제공합니다. U-Boot와 패널 모듈을 소스에서 직접 빌드할 때는 추가 도구와 TI 소스 입력이 필요합니다. [ARM64 설치 매뉴얼](CRZ-AM625-ARM64-소스포팅-매뉴얼.md) · [개별 소스 빌드](build-guide.md)
+패치 확인과 Android 이미지 재생성에 필요한 Ubuntu 패키지 및 고정 도구는 저장소 루트의 `./setup.sh`가 준비합니다. FEC 도구는 Ubuntu의 libfec로 빌드하며 AOSP avbtool이 사용하는 raw 이미지 인코딩만 제공합니다. U-Boot와 패널 모듈을 소스에서 직접 빌드할 때는 추가 도구와 TI 소스 입력이 필요합니다. [설치 안내서](install-guide.md) · [개별 소스 빌드](build-guide.md)
 
 | 작업 | 도구 |
 | --- | --- |
