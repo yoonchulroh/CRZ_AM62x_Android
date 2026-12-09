@@ -1,10 +1,10 @@
 # CRZ AM62x Android 16 빌드 매뉴얼
 
-TI Android SDK 11.00.01에 패치를 적용하고, CRZ 보드를 위해 바뀐 부분만 빌드해 설치 키트를 만듭니다.
+`setup.sh`와 `build.sh`가 TI Android SDK 11.00.01에 패치를 적용하고, CRZ 보드를 위해 바뀐 부분만 빌드해 설치 키트를 만듭니다.
 
-Android 시스템, 커널 이미지와 TI 펌웨어(TF-A, OP-TEE, DM, TIFS)는 TI 원본을 그대로 씁니다.
+스크립트는 Android 시스템, 커널 이미지와 TI 펌웨어(TF-A, OP-TEE, DM, TIFS)를 TI 원본 그대로 씁니다.
 
-| 빌드하는 것 | 소스 |
+| 스크립트가 빌드하는 것 | 소스 |
 |---|---|
 | U-Boot (tiboot3, tispl, u-boot.img, boot0) | 작업폴더 `u-boot/` |
 | `panel-simple.ko`, `pwm_bl.ko`, Device Tree | 작업폴더 `kernel/` |
@@ -13,7 +13,7 @@ Android 시스템, 커널 이미지와 TI 펌웨어(TF-A, OP-TEE, DM, TIFS)는 T
 
 Ubuntu 22.04 host PC가 필요합니다. 디스크 여유 공간은 15 GB 이상 필요합니다.
 
-이 저장소를 내려받고, 저장소 폴더로 이동하세요. 이후의 `./setup.sh`와 `./build.sh`는 이 폴더에서 실행합니다.
+이 저장소를 내려받고, 저장소 폴더로 이동하세요. 이후의 `./setup.sh`와 `./build.sh`는 이 폴더에서 실행하세요.
 
 ```bash
 git clone https://github.com/yoonchulroh/CRZ_AM62x_Android.git 
@@ -22,7 +22,7 @@ cd CRZ_AM62x_Android
 
 ## 0. 폴더 정하기
 
-내려받은 파일을 둘 폴더와 작업 폴더를 정합니다.
+내려받은 파일을 둘 폴더와 작업 폴더를 정하세요.
 새 터미널을 열면 다시 실행하세요.
 
 ```bash
@@ -34,7 +34,7 @@ export CRZ_SRC=~/working-directory   # 소스와 빌드 결과를 두는 작업 
 
 ## 1. 파일 내려받기
 
-아래 4개 파일을 `$CRZ_DOWNLOADS` 폴더에 다운로드 받습니다.
+아래 4개 파일을 `$CRZ_DOWNLOADS` 폴더에 다운로드 받으세요.
 
 | 파일 | 크기 | 링크 |
 |---|---|---|
@@ -49,20 +49,27 @@ Clang 파일은 브라우저에 따라 다른 이름으로 저장될 수 있지�
 
 ## 2. 작업 폴더 준비
 
+아래 스크립트를 실행하세요.
+
 ```bash
 ./setup.sh
 ```
 
-필요한 Ubuntu 패키지를 설치하고, 내려받은 파일의 SHA-256을 확인합니다. 작업 폴더에서 압축을 풀고 패치를 적용합니다.
+위 스크립트는 다음 작업을 수행합니다.
+
+- 필요한 Ubuntu 패키지를 설치하고, 내려받은 파일의 SHA-256을 확인합니다.
+- 작업 폴더에 압축을 풀고 패치를 적용합니다.
 
 ## 3. 빌드
+
+아래 스크립트를 실행하세요.
 
 ```bash
 ./build.sh
 ```
 
-설치 키트는 `$CRZ_SRC/CRZ-AM625-Android16-install-kit/` 폴더에 만들어지고, 빌드 로그는 `$CRZ_SRC/out/logs/` 폴더에서 볼 수 있습니다.
+위 스크립트는 설치 키트를 `$CRZ_SRC/CRZ-AM625-Android16-install-kit/` 폴더에 만들고, 빌드 로그를 `$CRZ_SRC/out/logs/` 폴더에 저장합니다.
 
 ## 4. 설치
 
-빌드된 설치 키트 폴더(`cd "$CRZ_SRC/CRZ-AM625-Android16-install-kit"`)에서 [설치 안내서](install-guide.md) 1단계부터 진행합니다.
+빌드된 설치 키트 폴더(`cd "$CRZ_SRC/CRZ-AM625-Android16-install-kit"`)에서 [설치 안내서](install-guide.md) 1단계부터 진행하세요.
