@@ -257,14 +257,14 @@ class UBoot:
             now = time.monotonic()
             if now - start > timeout:
                 raise BoardError(
-                    "U-Boot 프롬프트(=>)가 나오지 않았습니다. SW1이 ON–ON–ON–OFF인지, 설치 SD와 UART가 제대로 "
+                    "U-Boot 프롬프트(=>)가 나오지 않았습니다. SW1의 1-2-3-4가 ON–ON–ON–OFF인지, 설치 SD와 UART가 제대로 "
                     "연결되어 있는지 확인한 뒤 다시 실행해 주세요. 두 번째 SPL에서 -110 오류로 멈췄다면 로그를 보관해 주세요.")
             if now - last_key > 0.25:
                 self.con.write(b"\r")
                 last_key = now
             self.con.pump(0.1)
             if not hinted and android_prompt(self.con.tail()):
-                out.warn("보드에서 Android가 실행 중입니다. 전원을 끄고 SW1을 ON–ON–ON–OFF로 맞춘 뒤 다시 켜 주세요.")
+                out.warn("보드에서 Android가 실행 중입니다. 전원을 끄고 SW1의 1-2-3-4를 ON–ON–ON–OFF로 맞춘 뒤 다시 켜 주세요.")
                 hinted = True
             out.status(f"U-Boot를 기다리고 있습니다 ({int(now - start)}초)")
         self.con.quiet(1.0, 10)
@@ -475,7 +475,7 @@ def install_emmc(args):
 
     con = open_console(args, "3-install-emmc")
     out.say("보드 eMMC의 파티션과 데이터를 모두 지우고 Android를 설치합니다.")
-    out.say("1) 보드 전원을 끈 상태에서 설치 SD를 넣고, SW1을 1→4 순서로 ON–ON–ON–OFF로 맞춰 주세요.")
+    out.say("1) 보드 전원이 꺼져 있고 설치 SD가 보드에 들어 있는지 확인한 뒤, SW1의 1-2-3-4를 ON–ON–ON–OFF로 맞춰 주세요.")
     out.say("2) 디버그 UART 어댑터가 보드와 PC에 연결되어 있는지 확인해 주세요.")
     ask_yes("준비가 되면 설치를 시작합니다.")
     termios.tcflush(con.fd, termios.TCIFLUSH)
@@ -541,7 +541,9 @@ def install_emmc(args):
         out.warn(warning)
     if warnings:
         out.warn(f"보드 출력은 로그에서 확인해 주세요: {con.log_path}")
-    out.say(f"eMMC 설치가 끝났습니다 (걸린 시간 {duration(time.monotonic() - started)}). 이어서 다음 명령을 실행해 주세요. SD를 빼고 SW1을 바꾸는 방법은 그 스크립트가 안내합니다.\n    ./4-setup-android.sh {con.port}")
+    out.say(f"eMMC 설치가 끝났습니다 (걸린 시간 {duration(time.monotonic() - started)}).")
+    out.say("1) 보드 전원을 꺼 주세요.")
+    out.say("2) 보드 전원은 아직 켜지 마세요. ./4-setup-android.sh를 실행하면 전원을 켤 때를 안내합니다.")
 
 
 # ------------------------------------------------------------- android stage
@@ -558,7 +560,7 @@ def wait_for_android(con, since, steps, timeout=900):
     while not android_prompt(con.tail()):
         now = time.monotonic()
         if now - start > timeout:
-            raise BoardError("Android 셸이 나타나지 않았습니다. SW1이 OFF–ON–ON–OFF인지, UART가 제대로 연결되어 있는지 확인해 주세요.")
+            raise BoardError("Android 셸이 나타나지 않았습니다. SW1의 1-2-3-4가 OFF–ON–ON–OFF인지, UART가 제대로 연결되어 있는지 확인해 주세요.")
         con.pump(0.5)
         while con.cursor < len(con.lines):
             line = con.lines[con.cursor]
@@ -701,8 +703,8 @@ def connect_android(args, name, power_on_steps):
 
 def setup_android(args):
     con, android = connect_android(args, "4-setup-android", (
-        "1) 보드 전원을 끄고 설치 SD를 빼 주세요.",
-        "2) SW1을 1→4 순서로 OFF–ON–ON–OFF로 맞춰 주세요.",
+        "1) 보드 전원이 꺼져 있는지 확인한 뒤 설치 SD를 빼 주세요.",
+        "2) SW1의 1-2-3-4를 OFF–ON–ON–OFF로 맞춰 주세요.",
         "3) 보드 전원을 켜 주세요. 첫 부팅은 저장 공간을 초기화하느라 몇 분 걸립니다."))
     for prop, value in (("ro.build.version.release", "16"), ("ro.boot.slot_suffix", "_a"),
                         ("ro.crypto.state", "encrypted")):
@@ -720,7 +722,9 @@ def setup_android(args):
     # Opening Settings once and returning home restores the launcher icons.
     android.run("am start -W -a android.settings.SETTINGS", check=False)
     android.run("input keyevent KEYCODE_HOME", check=False)
-    out.say(f"Android 설정이 끝났습니다. 오디오 이벤트 앱이 필요하면(선택) 다음 명령을 실행해 주세요.\n    ./5-install-audio-app.sh {con.port}")
+    out.say("Android 설정이 끝났습니다.")
+    out.say("오디오 이벤트 앱이 필요하면(선택) 보드 전원을 켜 둔 채 ./5-install-audio-app.sh를 실행해 주세요. "
+            "설치 SD를 다시 쓰므로 보관해 두세요.")
 
 
 def install_app(args):
@@ -733,7 +737,7 @@ def install_app(args):
         "broker_ini": sha256_file(args.broker_ini),
     }
     con, android = connect_android(args, "5-install-audio-app", (
-        "Android가 응답하지 않습니다. SW1이 OFF–ON–ON–OFF인지 확인한 뒤 보드 전원을 켜 주세요.",))
+        "Android가 응답하지 않습니다. SW1의 1-2-3-4가 OFF–ON–ON–OFF인지 확인한 뒤 보드 전원을 켜 주세요.",))
 
     need = [name for name, ok in install_state(android, want).items() if not ok]
     if need:

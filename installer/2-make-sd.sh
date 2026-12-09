@@ -106,4 +106,6 @@ sudo mount -o ro -- "$(part "$SD" 1)" "$BOOT_MNT"
 cmp -- "$BOOT0" "$BOOT_MNT/boot0.img" || die "SD에서 다시 읽은 boot0.img가 원본과 다릅니다. 다른 microSD로 다시 실행해 주세요."
 sudo umount "$BOOT_MNT"
 
-say "설치 SD가 준비되었습니다. SD를 빼서 보드에 넣은 뒤 ./3-install-emmc.sh를 실행해 주세요."
+say "설치 SD가 준비되었습니다."
+say "1) 보드 전원이 꺼져 있는지 확인한 뒤, SD를 카드 리더에서 빼서 보드에 넣어 주세요."
+say "2) 보드 전원은 아직 켜지 마세요. ./3-install-emmc.sh를 실행하면 전원을 켤 때를 안내합니다."
