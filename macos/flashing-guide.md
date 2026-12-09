@@ -1,6 +1,6 @@
 # 기존 보드의 부분 플래싱과 복구
 
-새 보드 전체 설치에는 [설치 안내서](install-guide.md)의 microSD·UART 스크립트를 사용합니다. 아래 명령은 기존 보드에서 개별 이미지를 시험하거나 복구하는 개발 작업에 사용합니다.
+새 보드 전체 설치에는 [설치 안내서](../docs/install-guide.md)의 microSD·UART 스크립트를 사용합니다. 아래 명령은 기존 보드에서 개별 이미지를 시험하거나 복구하는 개발 작업에 사용합니다.
 
 ## 대상 확인
 
@@ -25,7 +25,7 @@ lsblk -o NAME,SIZE,MODEL,TRAN,RM,FSTYPE,MOUNTPOINTS
 
 ## 빈 eMMC의 TI 기반 설치
 
-SD 작성, eMMC 기록과 첫 부팅은 [설치 안내서 2–4절](install-guide.md#2-설치-sd-만들기)의 스크립트가 진행합니다.
+SD 작성, eMMC 기록과 첫 부팅은 [설치 안내서 2–4절](../docs/install-guide.md#2-설치-sd-만들기)의 스크립트가 진행합니다.
 
 ## 이미 TI 기반 이미지가 있는 보드
 

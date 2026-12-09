@@ -9,11 +9,11 @@
 | U-Boot | TI 2025.01, `ef2eb76` 기반 |
 | UART | 115200 baud, 8N1 |
 
-과거 CRZ 작업에서는 전체 AOSP 빌드 및 `lunch`를 사용하지 않았습니다. TI 사전 빌드 배포본에서 시작해 필요한 부트로더, Android vendor 구성과 커널 모듈을 준비했습니다. TI 공식 AOSP·커널·부트로더 소스 위치와 프로젝트 기준 SHA는 [manifest](../manifest/ti-11.00.01.json)에 기록했습니다.
+과거 CRZ 작업에서는 전체 AOSP 빌드 및 `lunch`를 사용하지 않았습니다. TI 사전 빌드 배포본에서 시작해 필요한 부트로더, Android vendor 구성과 커널 모듈을 준비했습니다. TI 공식 AOSP·커널·부트로더 소스 위치와 프로젝트 기준 SHA는 [manifest](manifest/ti-11.00.01.json)에 기록했습니다.
 
 ## 스크립트 의존성
 
-패치 확인과 Android 이미지 재생성에 필요한 Ubuntu 패키지 및 고정 도구는 저장소 루트의 `./setup.sh`가 준비합니다. FEC 도구는 Ubuntu의 libfec로 빌드하며 AOSP avbtool이 사용하는 raw 이미지 인코딩만 제공합니다. U-Boot와 패널 모듈을 소스에서 직접 빌드할 때는 추가 도구와 TI 소스 입력이 필요합니다. [설치 안내서](install-guide.md) · [개별 소스 빌드](build-guide.md)
+패치 확인과 Android 이미지 재생성에 필요한 Ubuntu 패키지 및 고정 도구는 저장소 루트의 `./setup.sh`가 준비합니다. FEC 도구는 Ubuntu의 libfec로 빌드하며 AOSP avbtool이 사용하는 raw 이미지 인코딩만 제공합니다. U-Boot와 패널 모듈을 소스에서 직접 빌드할 때는 추가 도구와 TI 소스 입력이 필요합니다. [설치 안내서](install-guide-MacOS.md) · [개별 소스 빌드](build-guide-MacOS.md)
 
 | 작업 | 도구 |
 | --- | --- |

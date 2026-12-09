@@ -30,7 +30,7 @@ Git에는 원본 14개, 변경·추가·참고 21개, 파일별 diff 14개가 �
 | `vendor/etc/usb_audio_policy_configuration.xml` | [원본](../original_files/vendor/etc/usb_audio_policy_configuration.xml) | [변경본](../changed_files/vendor/etc/usb_audio_policy_configuration.xml) | [diff](../diffs/vendor/etc/usb_audio_policy_configuration.xml.diff) | Apache-2.0 |
 | `vendor/etc/vintf/manifest/crz-audio-stub.xml` | — | [변경본](../changed_files/vendor/etc/vintf/manifest/crz-audio-stub.xml) | 신규 | CRZ project |
 
-[라이선스 전문과 변경 고지](../licenses/README.md) · [파일별 재배포 검토 기록](../manifest/review-publication.json)
+[라이선스 전문과 변경 고지](../licenses/README.md) · [파일별 재배포 검토 기록](manifest/review-publication.json)
 
 ## 로컬 재생성 대상
 
@@ -46,7 +46,7 @@ Git에는 원본 14개, 변경·추가·참고 21개, 파일별 diff 14개가 �
 
 ## 로컬 검토본 생성
 
-[빌드 안내](build-guide.md#작업-사본-준비)의 TI 순정 이미지와 소스 아카이브를 준비합니다. `REVIEW_OUT`에는 저장소 및 SDK 밖의 새 경로를 지정합니다.
+[빌드 안내](build-guide-MacOS.md#작업-사본-준비)의 TI 순정 이미지와 소스 아카이브를 준비합니다. `REVIEW_OUT`에는 저장소 및 SDK 밖의 새 경로를 지정합니다.
 
 ```sh
 ./scripts/export_review.sh \
@@ -72,6 +72,6 @@ REVIEW_OUT/
 
 ## 출처와 배포 범위
 
-[저장소 인덱스](../manifest/review-files.json)는 파일별 변경 상태, 양쪽 SHA-256, diff SHA-256, 원본 출처와 적용 항목을 제공합니다. 일반 생성은 이 인덱스와 일치해야 합니다. 의도적으로 패치 또는 기준이 바뀌면 `--refresh-catalog`로 검토할 새 인덱스를 출력에 생성한 뒤, 확인한 인덱스만 저장소에서 갱신합니다.
+[저장소 인덱스](manifest/review-files.json)는 파일별 변경 상태, 양쪽 SHA-256, diff SHA-256, 원본 출처와 적용 항목을 제공합니다. 일반 생성은 이 인덱스와 일치해야 합니다. 의도적으로 패치 또는 기준이 바뀌면 `--refresh-catalog`로 검토할 새 인덱스를 출력에 생성한 뒤, 확인한 인덱스만 저장소에서 갱신합니다.
 
-전체 SDK, 순정 이미지, 펌웨어, `.ko`, 컴파일된 SELinux 정책 바이너리, AVB 키, 보드 백업은 전문 검토 트리에서 제외합니다. 이미지와 정책의 기준 해시는 [TI 입력 manifest](../manifest/ti-11.00.01.json)에 있습니다.
+전체 SDK, 순정 이미지, 펌웨어, `.ko`, 컴파일된 SELinux 정책 바이너리, AVB 키, 보드 백업은 전문 검토 트리에서 제외합니다. 이미지와 정책의 기준 해시는 [TI 입력 manifest](manifest/ti-11.00.01.json)에 있습니다.

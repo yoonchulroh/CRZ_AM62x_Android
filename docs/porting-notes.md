@@ -17,9 +17,9 @@
 | TI 커널 소스 `e9a61e5` | `panel-simple.c` 패치의 기준 소스 |
 | TI `AM62x_userdebug_11.00.01_emmc.tar` | 순정 `boot.img`의 `af4cb0e` 계열 Android 커널, `init_boot.img`, `vendor_boot.img`, `super.img` 등 |
 
-포팅은 TI 배포 이미지를 기준으로 진행했습니다. 전체 AOSP 빌드와 `lunch`는 사용하지 않았습니다. `e9a61e5`는 패널 소스 기준이고, `af4cb0e`는 `boot.img`로 이미 배포된 커널 기준입니다. 순정 커널을 유지하면서 CRZ LCD를 지원하기 위해 패널 모듈을 기존 커널의 ABI에 맞춰 별도로 빌드했습니다. [TI 입력과 해시](../manifest/ti-11.00.01.json) · [재현 입력](reproduction-inputs.md)
+포팅은 TI 배포 이미지를 기준으로 진행했습니다. 전체 AOSP 빌드와 `lunch`는 사용하지 않았습니다. `e9a61e5`는 패널 소스 기준이고, `af4cb0e`는 `boot.img`로 이미 배포된 커널 기준입니다. 순정 커널을 유지하면서 CRZ LCD를 지원하기 위해 패널 모듈을 기존 커널의 ABI에 맞춰 별도로 빌드했습니다. [TI 입력과 해시](../macos/manifest/ti-11.00.01.json) · [재현 입력](../macos/reproduction-inputs.md)
 
-`vendor_boot.img`에서 0번 DTB를 꺼내 DTC 1.7.2로 DTS를 생성하고, 헤더의 `vendor_cmdline`을 줄바꿈을 붙인 텍스트로 추출했습니다. vendor ramdisk CPIO에서 모듈 목록을, `super.img`의 ext4 `vendor_a`에서 설정을 추출했습니다. [추출 방식과 기준 이미지 해시](../manifest/review-files.json)
+`vendor_boot.img`에서 0번 DTB를 꺼내 DTC 1.7.2로 DTS를 생성하고, 헤더의 `vendor_cmdline`을 줄바꿈을 붙인 텍스트로 추출했습니다. vendor ramdisk CPIO에서 모듈 목록을, `super.img`의 ext4 `vendor_a`에서 설정을 추출했습니다. [추출 방식과 기준 이미지 해시](../macos/manifest/review-files.json)
 
 ## 변경 사항
 

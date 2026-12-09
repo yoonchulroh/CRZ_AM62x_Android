@@ -9,3 +9,6 @@ x86-64 Ubuntu에서 소스로 설치 키트를 만들 때는 저장소 루트의
 - `patches/`의 나머지 폴더: `sdk/patches/`를 가리키는 링크
 - `overlay/`, `manifest/`: 이전 흐름의 입력과 고정 해시
 - `build-guide-MacOS.md`, `install-guide-MacOS.md`, `environment.md`: 이전 문서
+- `flashing-guide.md`: `scripts/flash.sh`, `scripts/verify.sh`로 기존 보드의 이미지를 부분 교체·복구하는 방법
+- `review-files.md`: `scripts/export_review.sh`와 `changed_files/`, `original_files/`, `diffs/` 검토본 안내
+- `reproduction-inputs.md`: 이전 흐름의 TI 입력과 `overlay/` 파일 설명

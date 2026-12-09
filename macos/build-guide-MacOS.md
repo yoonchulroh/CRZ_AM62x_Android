@@ -1,6 +1,6 @@
 # 개별 소스 빌드와 이미지 생성
 
-새 보드를 설치할 때는 [설치 안내서](install-guide.md)를 따르세요. 이 문서의 명령은 저장소를 복제한 개발자가 패치를 검사하거나 U-Boot·커널 모듈·Android 이미지를 각각 빌드할 때 사용합니다.
+새 보드를 설치할 때는 [설치 안내서](install-guide-MacOS.md)를 따르세요. 이 문서의 명령은 저장소를 복제한 개발자가 패치를 검사하거나 U-Boot·커널 모듈·Android 이미지를 각각 빌드할 때 사용합니다.
 
 ## 저장소의 빠른 빌드
 
@@ -8,7 +8,7 @@
 
 ### 순정 이미지와 도구 준비
 
-[AM62x_userdebug_11.00.01_emmc.tgz](https://dr-download.ti.com/software-development/software-development-kit-sdk/MD-8cVNlmT7Aa/11.00.01/AM62x_userdebug_11.00.01_emmc.tgz)를 내려받습니다. [TI 11.00.01 다운로드와 체크섬](https://www.ti.com/tool/download/PROCESSOR-SDK-ANDROID-AM62X/11.00.01) 사용하는 압축 파일은 TI 페이지의 SHA-256과 비교합니다. 스크립트는 압축 해제된 순정 이미지의 SHA-256도 [고정 manifest](../manifest/ti-11.00.01.json)로 확인합니다.
+[AM62x_userdebug_11.00.01_emmc.tgz](https://dr-download.ti.com/software-development/software-development-kit-sdk/MD-8cVNlmT7Aa/11.00.01/AM62x_userdebug_11.00.01_emmc.tgz)를 내려받습니다. [TI 11.00.01 다운로드와 체크섬](https://www.ti.com/tool/download/PROCESSOR-SDK-ANDROID-AM62X/11.00.01) 사용하는 압축 파일은 TI 페이지의 SHA-256과 비교합니다. 스크립트는 압축 해제된 순정 이미지의 SHA-256도 [고정 manifest](manifest/ti-11.00.01.json)로 확인합니다.
 
 ```sh
 ./setup.sh
@@ -34,7 +34,7 @@ tar --strip-components=1 -xf ~/Downloads/AM62x_userdebug_11.00.01_emmc.tgz -C ..
 
 | 입력 | 준비 방법 |
 | --- | --- |
-| CRZ 기준 모듈 2개 | 담당자가 제공한 `panel-simple.ko`와 `pwm_bl.ko`를 넣습니다. 둘 다 [기준 모듈 SHA-256](../manifest/ti-11.00.01.json)을 검사합니다. |
+| CRZ 기준 모듈 2개 | 담당자가 제공한 `panel-simple.ko`와 `pwm_bl.ko`를 넣습니다. 둘 다 [기준 모듈 SHA-256](manifest/ti-11.00.01.json)을 검사합니다. |
 | 기존 CRZ vendor boot 이미지 | 기존 배포본의 `vendor_boot_a.img`를 `reference-vendor_boot.img`라는 이름으로 넣습니다. 스크립트가 모듈 두 개를 추출해 각각 기준 SHA-256을 확인합니다. |
 | 직접 빌드한 모듈 | [모듈 소스 빌드](#커널-모듈)에서 만든 두 모듈과 해당 SDK ABI의 `Module.symvers`를 넣습니다. 빌드가 기준 import CRC와 일치하는지 확인합니다. |
 
@@ -55,7 +55,7 @@ TI 순정 `super.img`에 있는 `edt-ft5x06.ko`, `zram.ko`, `zsmalloc.ko`는 자
 ## 작업 사본 준비
 
 - `TI_IMAGES`는 TI 11.00.01 eMMC userdebug 배포본을 푼 디렉터리입니다. `CRZ_WORK`와 빌드 출력은 이 Git 저장소 및 입력 트리 외부의 신규 경로를 지정합니다.
-- 소스 아카이브 방식은 [manifest](../manifest/ti-11.00.01.json)의 SHA-256과 아카이브 내 Git revision을 확인합니다. Git 체크아웃 방식은 정확한 HEAD에서 파일을 추출하므로 현재 로컬 작업 변경이 섞이지 않습니다.
+- 소스 아카이브 방식은 [manifest](manifest/ti-11.00.01.json)의 SHA-256과 아카이브 내 Git revision을 확인합니다. Git 체크아웃 방식은 정확한 HEAD에서 파일을 추출하므로 현재 로컬 작업 변경이 섞이지 않습니다.
 
 ```sh
 ./apply_change.sh --check \
@@ -78,7 +78,7 @@ TI 순정 `super.img`에 있는 `edt-ft5x06.ko`, `zram.ko`, `zsmalloc.ko`는 자
 
 이 명령은 TI bootloader manifest에서 `build`, 펌웨어, TF-A, OP-TEE와 TA 프로젝트의 SHA를 확인하고 별도 빌드 사본을 준비합니다. TI의 `build/build_all.sh --config=build/config/boards/am62x-sk.yaml`이 CRZ 패치가 반영된 A53/R5 defconfig를 사용합니다. GP `tiboot3.bin`, `tispl.bin`, `u-boot.img`와 해시 비교 보고서를 출력합니다.
 
-Ubuntu aarch64에서 실행할 때는 기존 GNU ARM 및 AArch64 교차 도구를 PATH에 두고 `--native-toolchains`를 추가합니다. GCC 11.4.0, TI 기준 프로젝트 7개와 TI 빌드 의존성을 사용해 전체 체인 빌드를 검증했습니다. 출력은 기존 실기 배포본과 해시가 달라 SD 부팅에서 별도로 확인해야 합니다. [검증 결과와 산출물 해시](verification.md#부트로더)
+Ubuntu aarch64에서 실행할 때는 기존 GNU ARM 및 AArch64 교차 도구를 PATH에 두고 `--native-toolchains`를 추가합니다. GCC 11.4.0, TI 기준 프로젝트 7개와 TI 빌드 의존성을 사용해 전체 체인 빌드를 검증했습니다. 출력은 기존 실기 배포본과 해시가 달라 SD 부팅에서 별도로 확인해야 합니다. [검증 결과와 산출물 해시](../docs/verification.md#부트로더)
 
 과거 작업 VM에서 저장된 CRZ A53 빌드 명령은 `make O=build-a53-android CROSS_COMPILE=aarch64-linux-gnu- -j4`이고, 해당 출력 디렉터리에 미리 준비된 Android `.config`가 있었습니다. 당시 R5 GP `tiboot3.bin`과 A53 `u-boot.img`는 릴리스와 일치합니다. 릴리스 `tispl.bin`은 별도로 보존한 당시 파일과 일치했으며 현재 VM 빌드 출력과 다릅니다. [TI AM62x 부트로더 빌드](https://software-dl.ti.com/processor-sdk-android/esd/AM62X/11_00_01/docs/android/Foundational_Components_Bootloaders.html)
 
@@ -108,7 +108,7 @@ Ubuntu aarch64에서 실행할 때는 기존 GNU ARM 및 AArch64 교차 도구�
 ```
 
 - `CRZ_MODULES`에는 모듈 5개를 준비합니다. `edt-ft5x06.ko`, `zram.ko`, `zsmalloc.ko`는 TI `device/ti/am62x-kernel` 프로젝트의 `kernel/6.12/`에서 가져오며 기준 해시가 일치해야 합니다. 새 패널·PWM 모듈을 사용할 때는 `--module-symvers "$TI_KERNEL_OUT/Module.symvers"`를 추가합니다. 참조 모듈은 SHA-256으로 확인합니다. 그 외 재빌드 모듈은 ARM64 형식, vermagic, 모듈명, 종속성, 패널 alias 및 import CRC를 확인합니다.
-- 스크립트는 순정 `super.img`에서 추출하고 SHA-256을 확인한 CIL 파일을 사용합니다. 같은 입력을 별도 경로에 이미 준비했다면 `--policy-inputs`로 지정할 수 있습니다. 정책 컴파일은 기존 작업과 같은 `secilc -m -M true -G -c 30`을 사용합니다. [정책 입력 경로와 해시](../manifest/ti-11.00.01.json)
+- 스크립트는 순정 `super.img`에서 추출하고 SHA-256을 확인한 CIL 파일을 사용합니다. 같은 입력을 별도 경로에 이미 준비했다면 `--policy-inputs`로 지정할 수 있습니다. 정책 컴파일은 기존 작업과 같은 `secilc -m -M true -G -c 30`을 사용합니다. [정책 입력 경로와 해시](manifest/ti-11.00.01.json)
 - `TI_AVB_KEY_FILE`은 해당 TI 개발 배포본이 신뢰하는 AVB 서명 키 경로입니다. 스크립트는 공개 부분이 순정 `vbmeta.img`와 일치하는지 확인하고 키 파일은 작업 산출물에 넣지 않습니다. 정책과 입력이 일치하고 AVB 서명·descriptor 검증이 끝나야 최종 출력이 생깁니다.
 - 출력은 `boot_a.img`, `init_boot_a.img`, `dtbo_a.img`, `vendor_boot_a.img`, `vendor_a.img`, `vbmeta_a.img`, `SHA256SUMS`, `build-report.json`입니다. vendor·vbmeta는 라이선스 고지를 보존한 텍스트와 파일시스템 재구성에 따라 기존 배포 이미지와 해시가 달라질 수 있습니다.
 

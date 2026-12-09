@@ -1,6 +1,6 @@
 # 검토용 사본의 라이선스와 변경 고지
 
-`original_files/`는 TI 기준에서 가져온 파일이며, `changed_files/`는 CRZ AM62x Android 포팅의 수정본과 신규 파일입니다. [파일별 보기](../docs/review-files.md)의 변경 후 열과 [경로별 기록](../manifest/review-publication.json)에 변경된 파일을 모두 표시했습니다. 검토 사본은 빌드·적용 결과와 직접 비교할 수 있도록 기존 파일 안의 저작권이나 라이선스 고지를 보존하고, CRZ의 변경 고지는 아래에 함께 제공합니다.
+`original_files/`는 TI 기준에서 가져온 파일이며, `changed_files/`는 CRZ AM62x Android 포팅의 수정본과 신규 파일입니다. [파일별 보기](../macos/review-files.md)의 변경 후 열과 [경로별 기록](../macos/manifest/review-publication.json)에 변경된 파일을 모두 표시했습니다. 검토 사본은 빌드·적용 결과와 직접 비교할 수 있도록 기존 파일 안의 저작권이나 라이선스 고지를 보존하고, CRZ의 변경 고지는 아래에 함께 제공합니다.
 
 | 검토 경로 | 배포 조건과 변경 고지 |
 | --- | --- |
