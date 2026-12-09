@@ -285,6 +285,13 @@ def build_uboot(work, jobs):
                 f"BL31={firmware / 'bl31.bin'}", f"TEE={firmware / 'tee-raw.bin'}"]
     logged(work, "u-boot-a53", *a53_make, "am62x_evm_a53_defconfig", "am62x_a53_android.config",
            "am62x_crz_android.config")
+    # The CRZ board has 1 GiB RAM (0x80000000-0xbfffffff); TI's SK defaults assume 2 GiB.
+    config = config_values((a53 / ".config").read_text())
+    for name in ("FASTBOOT_BUF", "AVB_BUF"):
+        start, size = int(config.get(f"{name}_ADDR", "0"), 16), int(config.get(f"{name}_SIZE", "0"), 16)
+        require(0x80000000 <= start and start + size <= 0xC0000000,
+                f"U-Boot CONFIG_{name}_ADDR/SIZE({start:#x}+{size:#x})가 1 GiB RAM 밖입니다. "
+                "u-boot/configs/am62x_crz_android.config를 확인해 주세요.")
     logged(work, "u-boot-a53", *a53_make, f"-j{jobs}")
     built = {"tiboot3.bin": r5 / "tiboot3-am62x-gp-evm.bin", "tispl.bin": a53 / "tispl.bin",
              "u-boot.img": a53 / "u-boot.img"}

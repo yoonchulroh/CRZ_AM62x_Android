@@ -2,11 +2,15 @@ diff --git a/configs/am62x_crz_android.config b/configs/am62x_crz_android.config
 new file mode 100644
 --- /dev/null
 +++ b/configs/am62x_crz_android.config
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,13 @@
 +# CRZ AM625 board (1 GiB RAM), applied after am62x_a53_android.config.
 +# The fastboot buffer must fit in 0x80000000-0xbfffffff.
 +CONFIG_FASTBOOT_BUF_ADDR=0xA0000000
 +CONFIG_FASTBOOT_BUF_SIZE=0x10000000
++# TI's AVB buffer default (0xC0000000, from its fastboot buffer) is outside 1 GiB RAM;
++# AVB and fastboot never run together, so they share the same range.
++CONFIG_AVB_BUF_ADDR=0xA0000000
++CONFIG_AVB_BUF_SIZE=0x10000000
 +# TI's eMMC environment at boot0 offset 0x100000 would overlap tispl.bin.
 +CONFIG_ENV_IS_NOWHERE=y
 +CONFIG_ENV_IS_IN_MMC=n
